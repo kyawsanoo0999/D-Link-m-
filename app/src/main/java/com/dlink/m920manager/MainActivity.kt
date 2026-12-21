@@ -106,7 +106,8 @@ class MainActivity : Activity() {
      val verifyBody = "atcommand=${enc(verifyCmd)}&textarea=&save=RUN&submit-url=%2Fat_command.htm"
      request("/boafrm/formAtCommandRun", "POST", verifyBody)
      val verify = extractAtOutput(request("/at_command.htm", "GET").first)
-     val ok = output.contains("OK", true) && Regex("\\b$value\\b").containsMatchIn(verify)
+     val readback = Regex("""\+QCFG:\s*"nwscanmode",\s*(\d+)""", RegexOption.IGNORE_CASE).find(verify)?.groupValues?.get(1)
+     val ok = output.contains("OK", true) && readback == value
      ui("modeResult", ok, output + "\\n" + verify)
     } catch(e: Exception) { ui("modeResult", false, e.message ?: "Network mode change failed") }
    }
