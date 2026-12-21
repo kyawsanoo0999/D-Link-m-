@@ -37,7 +37,7 @@ function dataResult(ok,msg){
  set('rscp',parts.length>7?parts[7]+' dBm':'—');
  set('ecio',parts.length>8?parts[8]+' dB':'—');
  set('mode',technology);
- const modeValue=(msg.match(/\\+QCFG:\\s*"nwscanmode",\\s*(\\d+)/i)||[])[1];
+ const modeValue=(msg.match(/\+QCFG:\s*"nwscanmode",\s*(\d+)/i)||[])[1];
  const modeLabel=modeValue==='0'?'AUTO':modeValue==='2'?'3G ONLY':modeValue==='3'?'4G ONLY':modeValue==='1'?'2G ONLY':'UNKNOWN';
  set('modemsg','Configured mode: '+modeLabel);
  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('active',b.textContent.trim().startsWith(modeLabel==='3G ONLY'?'3G':modeLabel==='4G ONLY'?'4G':'AUTO')));
