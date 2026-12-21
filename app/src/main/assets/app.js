@@ -35,9 +35,9 @@ function dataResult(ok,msg){
  set('ecio',parts.length>8?parts[8]+' dB':'—');
  set('mode',technology);
  set('reg',q?'Registered':'—');
- const mask=(msg.match(/\\+QCFG:\\s*"band",\\s*([^,\\r\\n]+),\\s*([^\\r\\n]+)/i)||[]);
- const scan=(msg.match(/\\+QCFG:\\s*"nwscanmode",\\s*(\\d+)/i)||[])[1];
- const domain=(msg.match(/\\+QCFG:\\s*"servicedomain",\\s*(\\d+)/i)||[])[1];
+ const mask=(msg.match(/\+QCFG:\s*"band",\s*([^,\r\n]+),\s*([^\r\n]+)/i)||[]);
+ const scan=(msg.match(/\+QCFG:\s*"nwscanmode",\s*(\d+)/i)||[])[1];
+ const domain=(msg.match(/\+QCFG:\s*"servicedomain",\s*(\d+)/i)||[])[1];
  set('ltemask',mask[2]||'—');set('scanmode',scan===undefined?'—':scan);set('servicedomain',domain===undefined?'—':domain);
  set('lastupdate','Updated · Pull down to refresh manually');
 }
