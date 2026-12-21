@@ -45,11 +45,31 @@ class MainActivity : Activity() {
     } catch(e: Exception) { ui("loginResult", false, e.message ?: "Connection error") }
    }
   }
+  @JavascriptInterface fun setBandLock(choice: String) {
+   worker.execute {
+    try {
+     if(cookie.isBlank()) { ui("bandResult", false, "Please login first"); return@execute }
+     val command = when(choice) {
+      "b1" -> "AT+QCFG=band,0,1"
+      "auto" -> "AT+QCFG=band,0,0x1a0000800d5"
+      else -> { ui("bandResult", false, "Unsupported band option"); return@execute }
+     }
+     val body = "atcommand=${enc(command)}&textarea=&save=RUN&submit-url=%2Fat_command.htm"
+     request("/boafrm/formAtCommandRun", "POST", body)
+     val page = request("/at_command.htm", "GET").first
+     val output = extractAtOutput(page)
+     val verifyBody = "atcommand=${enc("AT+QCFG=band")}&textarea=&save=RUN&submit-url=%2Fat_command.htm"
+     request("/boafrm/formAtCommandRun", "POST", verifyBody)
+     val verify = extractAtOutput(request("/at_command.htm", "GET").first)
+     ui("bandResult", output.contains("OK", true) && verify.contains("0x1", true), output + "\\n" + verify)
+    } catch(e: Exception) { ui("bandResult", false, e.message ?: "Band setting failed") }
+   }
+  }
   @JavascriptInterface fun refresh() {
    worker.execute {
     try {
      if(cookie.isBlank()) { ui("dataResult", false, "Please login first"); return@execute }
-     val commands = listOf("AT+QNWINFO", "AT+CSQ", "AT+QENG=servingcell")
+     val commands = listOf("AT+QNWINFO", "AT+CSQ", "AT+QENG=servingcell", "AT+QCFG=band", "AT+QCFG=nwscanmode", "AT+QCFG=servicedomain")
      val results = commands.map { cmd ->
       val body = "atcommand=${enc(cmd)}&textarea=&save=RUN&submit-url=%2Fat_command.htm"
       request("/boafrm/formAtCommandRun", "POST", body)
