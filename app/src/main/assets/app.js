@@ -6,6 +6,8 @@ function showTab(id,btn){document.querySelectorAll('.screen').forEach(x=>x.class
 function refresh(){if(!loggedIn)return;set('lastupdate','Reading modem data…');M920.refresh()}
 function setBand(choice){if(!loggedIn)return;const msg=choice==='b1'?'Lock LTE to B1 (2100 MHz) only?':'Restore the original LTE band selection?';if(!confirm(msg))return;set('bandmsg','Sending band setting…');M920.setBandLock(choice)}
 function bandResult(ok,msg){set('bandmsg',msg);set('bandlockstate',ok?'VERIFIED':'CHECK REQUIRED');refresh()}
+function setMode(mode){if(!loggedIn)return;const label=mode==='auto'?'Automatic network selection':mode==='3g'?'3G only':'4G only';if(!confirm('Change network mode to '+label+'? The modem may disconnect briefly.'))return;set('modemsg','Applying '+label+'…');M920.setNetworkMode(mode)}
+function modeResult(ok,msg){set('modemsg',(ok?'Mode setting verified: ':'Mode setting needs checking: ')+msg);refresh()}
 function dataResult(ok,msg){
  set('raw',msg);
  if(!ok){set('lastupdate',msg);return}
@@ -23,6 +25,7 @@ function dataResult(ok,msg){
  // After the WCDMA/LTE field: MCC,MNC,LAC,CellID,EARFCN/UARFCN,band,PSC,RSCP,Ec/Io...
  set('nettype',technology);
  set('signal',s!==undefined?s+'/31':'—');
+ if(s!==undefined){const csq=Number(s);const pct=Math.max(0,Math.min(100,Math.round(csq*100/31)));const quality=pct<30?'WEAK':pct<70?'FAIR':'GOOD';set('signalpct',pct+'%');set('signalquality',quality);const score=document.querySelector('.signal-score');if(score){score.classList.remove('weak','fair','good');score.classList.add(pct<30?'weak':pct<70?'fair':'good')}}else{set('signalpct','—%');set('signalquality','WAITING')}
  set('operator',operator);
  set('operator2',operator);
  set('band',band);
@@ -34,6 +37,10 @@ function dataResult(ok,msg){
  set('rscp',parts.length>7?parts[7]+' dBm':'—');
  set('ecio',parts.length>8?parts[8]+' dB':'—');
  set('mode',technology);
+ const modeValue=(msg.match(/\\+QCFG:\\s*"nwscanmode",\\s*(\\d+)/i)||[])[1];
+ const modeLabel=modeValue==='0'?'AUTO':modeValue==='2'?'3G ONLY':modeValue==='3'?'4G ONLY':modeValue==='1'?'2G ONLY':'UNKNOWN';
+ set('modemsg','Configured mode: '+modeLabel);
+ document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('active',b.textContent.trim().startsWith(modeLabel==='3G ONLY'?'3G':modeLabel==='4G ONLY'?'4G':'AUTO')));
  set('reg',q?'Registered':'—');
  const mask=(msg.match(/\+QCFG:\s*"band",\s*([^,\r\n]+),\s*([^\r\n]+)/i)||[]);
  const scan=(msg.match(/\+QCFG:\s*"nwscanmode",\s*(\d+)/i)||[])[1];
