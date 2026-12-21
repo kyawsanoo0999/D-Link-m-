@@ -65,6 +65,29 @@ class MainActivity : Activity() {
     } catch(e: Exception) { ui("bandResult", false, e.message ?: "Band setting failed") }
    }
   }
+  @JavascriptInterface fun setBands(mask: String) {
+   worker.execute {
+    try {
+     if(cookie.isBlank()) { ui("bandsResult", false, "Please login first"); return@execute }
+     val allowed = java.math.BigInteger("1A0000800D5", 16)
+     val selected = try { java.math.BigInteger(mask.removePrefix("0x").removePrefix("0X"), 16) } catch(e: Exception) { null }
+     if(selected == null || selected.signum() <= 0 || selected.and(allowed) != selected) {
+      ui("bandsResult", false, "Choose one or more bands supported by this EC200T-EU modem"); return@execute
+     }
+     val command = "AT+QCFG=band,0,0x" + selected.toString(16)
+     val body = "atcommand=${enc(command)}&textarea=&save=RUN&submit-url=%2Fat_command.htm"
+     request("/boafrm/formAtCommandRun", "POST", body)
+     val output = extractAtOutput(request("/at_command.htm", "GET").first)
+     val verifyBody = "atcommand=${enc("AT+QCFG=band")}&textarea=&save=RUN&submit-url=%2Fat_command.htm"
+     request("/boafrm/formAtCommandRun", "POST", verifyBody)
+     val verify = extractAtOutput(request("/at_command.htm", "GET").first)
+     val actual = Regex("\\+QCFG:\\s*\\"band\\",\\s*([^,]+),\\s*([^\\r\\n]+)", RegexOption.IGNORE_CASE).find(verify)?.groupValues?.get(2)?.trim()?.removePrefix("0x")?.removePrefix("0X")
+     val actualMask = try { java.math.BigInteger(actual ?: "", 16) } catch(e: Exception) { null }
+     val ok = output.contains("OK", true) && actualMask == selected
+     ui("bandsResult", ok, output + "\\n" + verify)
+    } catch(e: Exception) { ui("bandsResult", false, e.message ?: "Band apply failed") }
+   }
+  }
   @JavascriptInterface fun setNetworkMode(mode: String) {
    worker.execute {
     try {
