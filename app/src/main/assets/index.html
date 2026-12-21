@@ -1,0 +1,6 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"></head><body>
+<header><div class="brand">D-LINK <b>M920</b></div><div class="sub">MOBILE ROUTER MANAGER</div></header>
+<main><section class="hero"><div class="eyebrow">DEVICE STATUS</div><h1 id="state">Not connected</h1><p>Connect your phone to the M920 Wi-Fi network.</p></section>
+<section class="panel"><h2>Router Login</h2><input id="user" value="admin" placeholder="Username"><input id="pass" type="password" placeholder="Router password"><button onclick="login()">LOGIN</button><small id="loginmsg">Router address: 192.168.0.1</small></section>
+<section class="panel"><div class="line"><h2>Network information</h2><button class="outline" onclick="refresh()">REFRESH</button></div><pre id="network">Login to read modem information.</pre><div class="hint">Manual refresh only · No automatic polling</div></section>
+<section class="grid"><div class="tile"><span>NETWORK</span><b id="nettype">—</b></div><div class="tile"><span>CSQ</span><b id="signal">—</b></div><div class="tile"><span>RSCP</span><b id="rscp">—</b></div><div class="tile"><span>EC/IO</span><b id="ecio">—</b></div></section></main><footer>D-Link DWR-M920 · Hardware A1</footer><script src="app.js"></script></body></html>
