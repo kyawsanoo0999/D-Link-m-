@@ -9,6 +9,7 @@ function bandResult(ok,msg){set('bandmsg',msg);set('bandlockstate',ok?'VERIFIED'
 function currentBandMask(){const t=document.getElementById('ltemask').textContent.trim().replace(/^0x/i,'');try{return BigInt('0x'+t)}catch(e){return 0n}}
 function syncBandChecks(){const mask=currentBandMask();document.querySelectorAll('.lte-band').forEach(x=>{const bit=BigInt('0x'+x.value);x.checked=(mask&bit)!==0n})}
 function applySelectedBands(){let mask=0n;document.querySelectorAll('.lte-band:checked').forEach(x=>mask|=BigInt('0x'+x.value));if(mask===0n){set('bandmsg','Select at least one band.');return}if(!confirm('Apply selected LTE bands? The modem may disconnect while searching again.'))return;set('bandmsg','Applying selected LTE bands…');M920.setBands(mask.toString(16))}
+function applyB1B3(){if(!loggedIn)return;document.querySelectorAll('.lte-band').forEach(x=>x.checked=['1','4'].includes(x.value));applySelectedBands()}
 function selectAllBands(){document.querySelectorAll('.lte-band').forEach(x=>x.checked=true)}
 function restoreBands(){if(!confirm('Restore the original EC200T-EU LTE band mask?'))return;set('bandmsg','Restoring original supported LTE bands…');M920.setBands('1a0080800c5')}
 function bandsResult(ok,msg){set('bandmsg',msg);set('bandlockstate',ok?'VERIFIED':'CHECK REQUIRED');refresh()}
