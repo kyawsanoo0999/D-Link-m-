@@ -98,7 +98,7 @@ class MainActivity : Activity() {
       "4g" -> "3"
       else -> { ui("modeResult", false, "Unsupported network mode"); return@execute }
      }
-     val command = "AT+QCFG=\\"nwscanmode\\",$value"
+      val command = "AT+QCFG=\"nwscanmode\",$value"
      val body = "atcommand=${enc(command)}&textarea=&save=RUN&submit-url=%2Fat_command.htm"
      request("/boafrm/formAtCommandRun", "POST", body)
      val output = extractAtOutput(request("/at_command.htm", "GET").first)
