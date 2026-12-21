@@ -65,7 +65,7 @@ class MainActivity : Activity() {
      if(cookie.isBlank()) { ui("bandResult", false, "Please login first"); return@execute }
      val command = when(choice) {
       "b1" -> "AT+QCFG=band,0,1"
-      "auto" -> "AT+QCFG=band,0,111669168341"
+      "auto" -> "AT+QCFG=band,0,1786841137349"
       else -> { ui("bandResult", false, "Unsupported band option"); return@execute }
      }
      val body = "atcommand=${enc(command)}&textarea=&save=RUN&submit-url=%2Fat_command.htm"
