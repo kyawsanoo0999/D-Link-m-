@@ -81,7 +81,7 @@ class MainActivity : Activity() {
      val verifyBody = "atcommand=${enc("AT+QCFG=band")}&textarea=&save=RUN&submit-url=%2Fat_command.htm"
      request("/boafrm/formAtCommandRun", "POST", verifyBody)
      val verify = extractAtOutput(request("/at_command.htm", "GET").first)
-     val actual = Regex("\\+QCFG:\\s*\\"band\\",\\s*([^,]+),\\s*([^\\r\\n]+)", RegexOption.IGNORE_CASE).find(verify)?.groupValues?.get(2)?.trim()?.removePrefix("0x")?.removePrefix("0X")
+     val actual = Regex("\\+QCFG:\\s*\"band\",\\s*([^,]+),\\s*([^\\r\\n]+)", RegexOption.IGNORE_CASE).find(verify)?.groupValues?.get(2)?.trim()?.removePrefix("0x")?.removePrefix("0X")
      val actualMask = try { java.math.BigInteger(actual ?: "", 16) } catch(e: Exception) { null }
      val ok = output.contains("OK", true) && actualMask == selected
      ui("bandsResult", ok, output + "\\n" + verify)
