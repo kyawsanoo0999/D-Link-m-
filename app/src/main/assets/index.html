@@ -1,25 +1,46 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#0878c9"><link rel="stylesheet" href="style.css"><title>D-Link M920 Manager</title></head>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101820"><link rel="stylesheet" href="style.css"><title>M920 Control</title>
+</head>
 <body>
-<div id="loginPage" class="page login-page">
- <div class="login-top"><div class="huawei-mark">D<span>-LINK</span></div><div class="model">M920 MOBILE WIFI</div><div class="router-art"><div class="router-led"></div><div class="router-led"></div><div class="router-led"></div></div></div>
- <div class="login-card"><div class="login-title">Log in</div><div class="field"><span>Username</span><input id="user" value="admin" autocomplete="username"></div><div class="field"><span>Password</span><input id="pass" type="password" placeholder="Password" autocomplete="current-password"></div><button class="primary-btn" onclick="login()">LOG IN</button><div id="loginmsg" class="message">Connect to D-Link M920 Wi-Fi first</div><div class="ip-label">192.168.0.1</div></div>
+<div id="loginPage" class="login-shell">
+ <div class="login-brand"><div class="brand-mark">M<span>920</span></div><div class="brand-caption">NETWORK CONTROL CENTER</div></div>
+ <div class="login-visual"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="router-device"><div class="router-face"><span class="router-logo">D-LINK</span><div class="leds"><i></i><i></i><i></i><i></i></div></div><div class="router-base"></div></div><div class="visual-label">DWR-M920 <b>·</b> HARDWARE A1</div></div>
+ <div class="login-panel"><div class="eyebrow">SECURE ACCESS</div><h1>Welcome back<span>.</span></h1><p class="subtext">Sign in to manage your mobile network.</p>
+  <label for="user">USERNAME</label><input id="user" value="admin" autocomplete="username" placeholder="Router username">
+  <label for="pass">PASSWORD</label><input id="pass" type="password" autocomplete="current-password" placeholder="Router password">
+  <button class="action-btn" onclick="login()">Connect to router <span>↗</span></button><div id="loginmsg" class="message">Connect your phone to the M920 Wi-Fi network.</div>
+  <div class="address-line"><span>ROUTER ADDRESS</span><b>192.168.0.1</b></div>
+ </div>
+ <div class="login-footer">D-LINK M920 MANAGER <span>UNOFFICIAL COMPANION APP</span></div>
 </div>
-<div id="appPage" class="page" hidden>
- <div class="topbar"><div class="top-brand">D<span>-LINK</span></div><div class="top-model">M920</div><button class="logout" onclick="logout()">LOG OUT</button></div>
- <div class="device-strip"><div><small>DEVICE</small><strong>DWR-M920</strong></div><div class="online"><i></i><span id="state">Connected</span></div></div>
- <nav class="tabs"><button class="tab active" data-tab="home" onclick="showTab('home',this)">HOME</button><button class="tab" data-tab="network" onclick="showTab('network',this)">NETWORK</button><button class="tab" data-tab="system" onclick="showTab('system',this)">SYSTEM</button></nav>
- <main id="mainContent">
- <section id="home" class="screen active">
-  <div class="section-head"><span>NETWORK STATUS</span><button class="refresh" onclick="refresh()">↻ REFRESH</button></div>
-  <div class="status-card"><div class="status-title">Mobile network</div><div class="network-name" id="nettype">Not available</div><div class="signal-row"><div class="signal-bars"><i></i><i></i><i></i><i></i><i></i></div><div><b id="signal">—</b><small>Signal quality (CSQ)</small></div></div><div class="status-foot"><span id="operator">Operator —</span><span id="band">Band —</span></div></div>
-  <div class="section-head details-head">SIGNAL INFORMATION</div>
-  <div class="info-card"><div class="info-row"><span>RSCP</span><b id="rscp">—</b></div><div class="info-row"><span>Ec/Io</span><b id="ecio">—</b></div><div class="info-row"><span>Cell ID</span><b id="cell">—</b></div><div class="info-row"><span>PSC</span><b id="psc">—</b></div><div class="info-row"><span>UARFCN</span><b id="arfcn">—</b></div><div class="info-row"><span>Network mode</span><b id="mode">—</b></div></div>
-  <div class="footnote" id="lastupdate">Pull down to refresh · Manual update only</div>
- </section>
- <section id="network" class="screen"><div class="section-head">NETWORK INFORMATION</div><div class="info-card"><div class="info-row"><span>Network registration</span><b id="reg">—</b></div><div class="info-row"><span>Operator</span><b id="operator2">—</b></div><div class="info-row"><span>Technology</span><b id="tech">—</b></div><div class="info-row"><span>Band / Frequency</span><b id="band2">—</b></div></div><div class="section-head">MODEM RESPONSE</div><pre id="raw">Press refresh to read modem information.</pre><button class="primary-btn" onclick="refresh()">REFRESH DATA</button></section>
- <section id="system" class="screen"><div class="section-head">DEVICE INFORMATION</div><div class="info-card"><div class="info-row"><span>Device</span><b>D-Link DWR-M920</b></div><div class="info-row"><span>Hardware</span><b>A1</b></div><div class="info-row"><span>Router address</span><b>192.168.0.1</b></div><div class="info-row"><span>Battery</span><b>Not supported</b></div></div><div class="section-head">BAND LOCK</div><div class="info-card"><p class="notice">Band Lock controls will be enabled after the M920 firmware command and supported bands are verified. No configuration command is sent in this version.</p></div></section>
+<div id="appPage" class="app-shell" hidden>
+ <header class="app-header"><div><div class="mini-brand">M<span>920</span> <i>CONTROL</i></div><div class="header-model">DWR-M920 · HARDWARE A1</div></div><button class="logout" onclick="logout()" aria-label="Log out">↗</button></header>
+ <div class="connection-banner"><span class="pulse"></span><span id="state">ROUTER CONNECTED</span><span class="connection-ip">192.168.0.1</span></div>
+ <main>
+  <section id="home" class="screen active">
+   <div class="welcome-row"><div><div class="eyebrow">OVERVIEW</div><h1>Network status</h1></div><button class="round-refresh" onclick="refresh()" aria-label="Refresh">⟳</button></div>
+   <div class="hero-card"><div class="hero-top"><span class="eyebrow">CURRENT TECHNOLOGY</span><span class="live-tag"><i></i> LIVE DATA</span></div><div class="network-name" id="nettype">—</div><div class="hero-bottom"><div class="signal-score"><strong id="signal">—</strong><span>CSQ / 31</span></div><div class="signal-visual"><i></i><i></i><i></i><i></i><i></i></div></div><div class="hero-meta"><div><span>OPERATOR</span><b id="operator">—</b></div><div><span>BAND / FREQ.</span><b id="band">—</b></div></div></div>
+   <div class="section-title"><span>RADIO METRICS</span><span>MODEM READOUT</span></div>
+   <div class="metric-grid">
+    <div class="metric"><span>RSCP</span><strong id="rscp">—</strong><small>dBm</small></div>
+    <div class="metric"><span>EC / IO</span><strong id="ecio">—</strong><small>dB</small></div>
+    <div class="metric"><span>CELL ID</span><strong id="cell" class="metric-small">—</strong><small>Serving cell</small></div>
+    <div class="metric"><span>PSC</span><strong id="psc">—</strong><small>Scrambling code</small></div>
+   </div>
+   <div class="data-line"><span>UARFCN</span><b id="arfcn">—</b></div><div class="data-line"><span>NETWORK MODE</span><b id="mode">—</b></div>
+   <div id="lastupdate" class="updated">Waiting for modem data · Tap refresh to update</div>
+  </section>
+  <section id="network" class="screen">
+   <div class="eyebrow">CELLULAR DETAILS</div><h1>Network</h1><div class="panel"><div class="panel-heading">REGISTRATION</div><div class="data-line"><span>Status</span><b id="reg">—</b></div><div class="data-line"><span>Operator</span><b id="operator2">—</b></div><div class="data-line"><span>Technology</span><b id="tech">—</b></div><div class="data-line"><span>Band / Frequency</span><b id="band2">—</b></div></div><div class="panel"><div class="panel-heading">RAW MODEM RESPONSE</div><pre id="raw">Refresh to read modem information.</pre><button class="action-btn compact" onclick="refresh()">Read modem data <span>⟳</span></button></div>
+  </section>
+  <section id="system" class="screen">
+   <div class="eyebrow">DEVICE SETTINGS</div><h1>Device</h1><div class="panel"><div class="panel-heading">HARDWARE INFORMATION</div><div class="data-line"><span>Product</span><b>D-Link DWR-M920</b></div><div class="data-line"><span>Hardware revision</span><b>A1</b></div><div class="data-line"><span>Router IP</span><b>192.168.0.1</b></div><div class="data-line"><span>Power source</span><b>External power</b></div></div>
+   <div class="panel band-panel"><div class="panel-heading">BAND LOCK <span class="soon">NOT ENABLED</span></div><h2>Choose your network band</h2><p>Band selection will be added after the M920 firmware commands and supported band list are confirmed. This build does not send unverified modem commands.</p></div>
+  </section>
  </main>
- <div id="pullHint" class="pull-hint">↓ Pull down to refresh</div>
+ <nav class="bottom-nav"><button class="tab active" onclick="showTab('home',this)"><span>◫</span>Overview</button><button class="tab" onclick="showTab('network',this)"><span>⌁</span>Network</button><button class="tab" onclick="showTab('system',this)"><span>⚙</span>Device</button></nav>
 </div>
 <script src="app.js"></script></body></html>
