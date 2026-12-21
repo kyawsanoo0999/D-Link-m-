@@ -1,0 +1,83 @@
+package com.dlink.m920manager
+
+import android.app.Activity
+import android.os.Bundle
+import android.webkit.*
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+import java.util.concurrent.Executors
+
+class MainActivity : Activity() {
+ private lateinit var web: WebView
+ private val worker = Executors.newSingleThreadExecutor()
+ private var cookie = ""
+ private var wifi: Network? = null
+ private val host = "http://192.168.0.1"
+
+ override fun onCreate(savedInstanceState: Bundle?) {
+  super.onCreate(savedInstanceState)
+  web = WebView(this)
+  web.settings.javaScriptEnabled = true
+  web.settings.domStorageEnabled = true
+  web.addJavascriptInterface(Bridge(), "M920")
+  setContentView(web)
+  web.loadUrl("file:///android_asset/index.html")
+ }
+
+ inner class Bridge {
+  @JavascriptInterface fun login(user: String, pass: String) {
+   worker.execute {
+    try {
+     val cm = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
+     wifi = cm.allNetworks.firstOrNull { cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true }
+     if (wifi == null) { ui("loginResult", false, "Connect phone to M920 Wi-Fi first"); return@execute }
+     val body = "username=${enc(user)}&password=${enc(pass)}"
+     val response = request("/boafrm/formLoginSetup", "POST", body)
+     if (response.second.isNotBlank()) cookie = response.second
+     val check = request("/main.html", "GET").first
+     val ok = cookie.isNotBlank() && !check.contains("formLoginSetup", true)
+     ui("loginResult", ok, if(ok) "Router session established" else "Login/session validation failed")
+    } catch(e: Exception) { ui("loginResult", false, e.message ?: "Connection error") }
+   }
+  }
+  @JavascriptInterface fun refresh() {
+   worker.execute {
+    try {
+     if(cookie.isBlank()) { ui("dataResult", false, "Please login first"); return@execute }
+     val commands = listOf("AT+QNWINFO", "AT+CSQ", "AT+QENG=servingcell")
+     val results = commands.map { cmd ->
+      val body = "atcommand=${enc(cmd)}&textarea=&save=RUN&submit-url=%2Fat_command.htm"
+      request("/boafrm/formAtCommandRun", "POST", body)
+      request("/at_command.htm", "GET").first
+     }
+     ui("dataResult", true, results.joinToString("\n"))
+    } catch(e: Exception) { ui("dataResult", false, e.message ?: "Read failed") }
+   }
+  }
+ }
+
+ private fun request(path: String, method: String, body: String = ""): Pair<String,String> {
+  val url = URL(host + path)
+  val conn = (wifi?.openConnection(url) ?: url.openConnection()) as HttpURLConnection
+  conn.requestMethod = method
+  conn.connectTimeout = 10000; conn.readTimeout = 10000
+  if(cookie.isNotBlank()) conn.setRequestProperty("Cookie", cookie)
+  if(method == "POST") {
+   conn.doOutput = true
+   conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
+   conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+  }
+  val text = (if(conn.responseCode < 400) conn.inputStream else conn.errorStream).bufferedReader().use { it.readText() }
+  val setCookie = conn.getHeaderField("Set-Cookie")?.substringBefore(";") ?: ""
+  conn.disconnect()
+  return text to setCookie
+ }
+ private fun enc(s:String) = URLEncoder.encode(s, "UTF-8")
+ private fun ui(fn:String, ok:Boolean, message:String) {
+  runOnUiThread { web.evaluateJavascript("window.$fn($ok, ${org.json.JSONObject.quote(message)})", null) }
+ }
+}
