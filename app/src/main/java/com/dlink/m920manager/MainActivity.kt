@@ -24,6 +24,20 @@ class MainActivity : Activity() {
   web = WebView(this)
   web.settings.javaScriptEnabled = true
   web.settings.domStorageEnabled = true
+  // JavaScript confirm() is used before changing network mode. Handle it explicitly;
+  // without a WebChromeClient Android WebView may silently reject confirm() and
+  // the JavaScript returns before calling the Android bridge.
+  web.webChromeClient = object : WebChromeClient() {
+   override fun onJsConfirm(view: WebView?, url: String?, message: String?, result: JsResult?): Boolean {
+    android.app.AlertDialog.Builder(this@MainActivity)
+     .setMessage(message ?: "Continue?")
+     .setPositiveButton("OK") { _, _ -> result?.confirm() }
+     .setNegativeButton("Cancel") { _, _ -> result?.cancel() }
+     .setOnCancelListener { result?.cancel() }
+     .show()
+    return true
+   }
+  }
   web.addJavascriptInterface(Bridge(), "M920")
   setContentView(web)
   web.loadUrl("file:///android_asset/index.html")
