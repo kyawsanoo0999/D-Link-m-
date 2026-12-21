@@ -92,23 +92,34 @@ class MainActivity : Activity() {
    worker.execute {
     try {
      if(cookie.isBlank()) { ui("modeResult", false, "Please login first"); return@execute }
-     val value = when(mode) {
+     // Match the M920 web interface: AUTO=0, 4G Only=1, 3G Only=2, 2G Only=3.
+     val value = when(mode.lowercase()) {
       "auto" -> "0"
+      "4g" -> "1"
       "3g" -> "2"
-      "4g" -> "3"
+      "2g" -> "3"
       else -> { ui("modeResult", false, "Unsupported network mode"); return@execute }
      }
-      val command = "AT+QCFG=\"nwscanmode\",$value"
-     val body = "atcommand=${enc(command)}&textarea=&save=RUN&submit-url=%2Fat_command.htm"
-     request("/boafrm/formAtCommandRun", "POST", body)
-     val output = extractAtOutput(request("/at_command.htm", "GET").first)
-     val verifyCmd = "AT+QCFG=nwscanmode"
-     val verifyBody = "atcommand=${enc(verifyCmd)}&textarea=&save=RUN&submit-url=%2Fat_command.htm"
-     request("/boafrm/formAtCommandRun", "POST", verifyBody)
-     val verify = extractAtOutput(request("/at_command.htm", "GET").first)
-     val readback = Regex("""\+QCFG:\s*"nwscanmode",\s*(\d+)""", RegexOption.IGNORE_CASE).find(verify)?.groupValues?.get(1)
-     val ok = output.contains("OK", true) && readback == value
-     ui("modeResult", ok, output + "\\n" + verify)
+     val formPage = request("/lte.htm", "GET").first
+     if(formPage.isBlank() || formPage.contains("formLoginSetup", true)) {
+      ui("modeResult", false, "Could not load router LTE settings page. Please login again.")
+      return@execute
+     }
+     val body = "USB3G_NETSELECT=$value&save_apply=1&submit-url=%2Flte.htm"
+     val response = request("/boafrm/formLteSetup", "POST", body)
+     val accepted = response.first.isNotBlank()
+     // Read the settings page again so the app reports the router's response, not an AT-command result.
+     val verifyPage = request("/lte.htm", "GET").first
+     val modeLabel = when(value) {
+      "0" -> "AUTO"
+      "1" -> "4G Only"
+      "2" -> "3G Only"
+      else -> "2G Only"
+     }
+     val pageOk = verifyPage.isNotBlank() && !verifyPage.contains("formLoginSetup", true)
+     ui("modeResult", accepted && pageOk,
+       if(accepted && pageOk) "Router web-form submitted: $modeLabel. Check the router's LTE settings page to confirm the applied mode."
+       else "Router did not confirm the network-mode change. Please check the LTE settings page.")
     } catch(e: Exception) { ui("modeResult", false, e.message ?: "Network mode change failed") }
    }
   }
