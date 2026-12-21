@@ -4,6 +4,8 @@ function loginResult(ok,msg){loggedIn=!!ok;document.getElementById('loginmsg').t
 function logout(){loggedIn=false;document.getElementById('appPage').hidden=true;document.getElementById('loginPage').hidden=false;document.getElementById('pass').value=''}
 function showTab(id,btn){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));btn.classList.add('active')}
 function refresh(){if(!loggedIn)return;set('lastupdate','Reading modem data…');M920.refresh()}
+function setBand(choice){if(!loggedIn)return;const msg=choice==='b1'?'Lock LTE to B1 (2100 MHz) only?':'Restore the original LTE band selection?';if(!confirm(msg))return;set('bandmsg','Sending band setting…');M920.setBandLock(choice)}
+function bandResult(ok,msg){set('bandmsg',msg);set('bandlockstate',ok?'VERIFIED':'CHECK REQUIRED');refresh()}
 function dataResult(ok,msg){
  set('raw',msg);
  if(!ok){set('lastupdate',msg);return}
@@ -33,6 +35,10 @@ function dataResult(ok,msg){
  set('ecio',parts.length>8?parts[8]+' dB':'—');
  set('mode',technology);
  set('reg',q?'Registered':'—');
+ const mask=(msg.match(/\\+QCFG:\\s*"band",\\s*([^,\\r\\n]+),\\s*([^\\r\\n]+)/i)||[]);
+ const scan=(msg.match(/\\+QCFG:\\s*"nwscanmode",\\s*(\\d+)/i)||[])[1];
+ const domain=(msg.match(/\\+QCFG:\\s*"servicedomain",\\s*(\\d+)/i)||[])[1];
+ set('ltemask',mask[2]||'—');set('scanmode',scan===undefined?'—':scan);set('servicedomain',domain===undefined?'—':domain);
  set('lastupdate','Updated · Pull down to refresh manually');
 }
 function set(id,v){const e=document.getElementById(id);if(e)e.textContent=v}
