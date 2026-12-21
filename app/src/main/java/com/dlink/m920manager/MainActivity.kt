@@ -65,6 +65,29 @@ class MainActivity : Activity() {
     } catch(e: Exception) { ui("bandResult", false, e.message ?: "Band setting failed") }
    }
   }
+  @JavascriptInterface fun setNetworkMode(mode: String) {
+   worker.execute {
+    try {
+     if(cookie.isBlank()) { ui("modeResult", false, "Please login first"); return@execute }
+     val value = when(mode) {
+      "auto" -> "0"
+      "3g" -> "2"
+      "4g" -> "3"
+      else -> { ui("modeResult", false, "Unsupported network mode"); return@execute }
+     }
+     val command = "AT+QCFG=nwscanmode,$value"
+     val body = "atcommand=${enc(command)}&textarea=&save=RUN&submit-url=%2Fat_command.htm"
+     request("/boafrm/formAtCommandRun", "POST", body)
+     val output = extractAtOutput(request("/at_command.htm", "GET").first)
+     val verifyCmd = "AT+QCFG=nwscanmode"
+     val verifyBody = "atcommand=${enc(verifyCmd)}&textarea=&save=RUN&submit-url=%2Fat_command.htm"
+     request("/boafrm/formAtCommandRun", "POST", verifyBody)
+     val verify = extractAtOutput(request("/at_command.htm", "GET").first)
+     val ok = output.contains("OK", true) && Regex("\\b$value\\b").containsMatchIn(verify)
+     ui("modeResult", ok, output + "\\n" + verify)
+    } catch(e: Exception) { ui("modeResult", false, e.message ?: "Network mode change failed") }
+   }
+  }
   @JavascriptInterface fun refresh() {
    worker.execute {
     try {
