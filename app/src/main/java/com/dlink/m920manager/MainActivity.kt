@@ -148,7 +148,7 @@ class MainActivity : Activity() {
      request("/boafrm/formLteSetup", "POST", body)
      // Verify the saved router-side JavaScript variable, not HTTP status alone.
      val verifyPage = request("/lte.htm", "GET").first
-     val savedValues = Regex("""var\\s+netselect\\s*=\\s*['"]([0-3])['"]""")
+     val savedValues = Regex("""var\s+netselect\s*=\s*['"]([0-3])['"]""")
       .findAll(verifyPage).map { it.groupValues[1] }.toList()
      val verified = savedValues.size >= 2 && savedValues.all { it == value }
      val modeLabel = when(value) {
