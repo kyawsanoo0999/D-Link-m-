@@ -119,21 +119,47 @@ class MainActivity : Activity() {
       ui("modeResult", false, "Could not load router LTE settings page. Please login again.")
       return@execute
      }
-     val body = "USB3G_NETSELECT=$value&save_apply=1&submit-url=%2Flte.htm"
-     val response = request("/boafrm/formLteSetup", "POST", body)
-     val accepted = response.first.isNotBlank()
-     // Read the settings page again so the app reports the router's response, not an AT-command result.
+     // These are the same fields verified by the working Termux POST.
+     // Keep the current MPT APN, LTE enabled, IPv4, NAT and LTE WAN priority.
+     val body = listOf(
+      "USB3G_ENABLE" to "on",
+      "USB3G_USER" to "",
+      "USB3G_PASS" to "",
+      "USB3G_APN" to "mptnet",
+      "USB3G_PIN" to "",
+      "USB3G_DIALNUM" to "*99#",
+      "USB3G_NETSELECT" to value,
+      "USB3G_AUTHMETHOD" to "0",
+      "USB3G_IPVER" to "1",
+      "USB3G_MTU" to "1500",
+      "USB3G_NAT" to "on",
+      "USB3G_DNS1" to "203.81.64.18",
+      "USB3G_DNS2" to "203.81.64.19",
+      "enabled" to "ON",
+      "USB3G_PINGPERIOD" to "300",
+      "USB3G_PINGADDR1" to "",
+      "USB3G_PINGADDR2" to "",
+      "USB3G_PINGADDR3" to "",
+      "USB3G_PINGADDR4" to "",
+      "USB3G_PINGADDR5" to "",
+      "save_apply" to "1",
+      "submit-url" to "/lte.htm"
+     ).joinToString("&") { (k, v) -> "${enc(k)}=${enc(v)}" }
+     request("/boafrm/formLteSetup", "POST", body)
+     // Verify the saved router-side JavaScript variable, not HTTP status alone.
      val verifyPage = request("/lte.htm", "GET").first
+     val savedValues = Regex("""var\\s+netselect\\s*=\\s*['"]([0-3])['"]""")
+      .findAll(verifyPage).map { it.groupValues[1] }.toList()
+     val verified = savedValues.size >= 2 && savedValues.all { it == value }
      val modeLabel = when(value) {
       "0" -> "AUTO"
       "1" -> "4G Only"
       "2" -> "3G Only"
       else -> "2G Only"
      }
-     val pageOk = verifyPage.isNotBlank() && !verifyPage.contains("formLoginSetup", true)
-     ui("modeResult", accepted && pageOk,
-       if(accepted && pageOk) "Router web-form submitted: $modeLabel. Check the router's LTE settings page to confirm the applied mode."
-       else "Router did not confirm the network-mode change. Please check the LTE settings page.")
+     ui("modeResult", verified,
+       if(verified) "Verified on router: $modeLabel (netselect=$value)."
+       else "Router did not save the requested mode. Read-back values: ${savedValues.joinToString()}")
     } catch(e: Exception) { ui("modeResult", false, e.message ?: "Network mode change failed") }
    }
   }
