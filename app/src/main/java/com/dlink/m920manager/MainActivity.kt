@@ -6,6 +6,7 @@ import android.webkit.*
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.text.Html
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
@@ -52,12 +53,21 @@ class MainActivity : Activity() {
      val results = commands.map { cmd ->
       val body = "atcommand=${enc(cmd)}&textarea=&save=RUN&submit-url=%2Fat_command.htm"
       request("/boafrm/formAtCommandRun", "POST", body)
-      request("/at_command.htm", "GET").first
+      val page = request("/at_command.htm", "GET").first
+      extractAtOutput(page).ifBlank { "No AT output found for $cmd" }
      }
-     ui("dataResult", true, results.joinToString("\n"))
+     ui("dataResult", true, results.joinToString("\n\n"))
     } catch(e: Exception) { ui("dataResult", false, e.message ?: "Read failed") }
    }
   }
+ }
+
+ private fun extractAtOutput(page: String): String {
+  val match = Regex("<textarea[^>]*name=[\"']textarea[\"'][^>]*>([\\s\\S]*?)</textarea>", RegexOption.IGNORE_CASE).find(page)
+      ?: Regex("<textarea[^>]*>([\\s\\S]*?)</textarea>", RegexOption.IGNORE_CASE).find(page)
+  val raw = match?.groupValues?.getOrNull(1)?.trim().orEmpty()
+  if (raw.isBlank()) return ""
+  return Html.fromHtml(raw, Html.FROM_HTML_MODE_LEGACY).toString().trim()
  }
 
  private fun request(path: String, method: String, body: String = ""): Pair<String,String> {
