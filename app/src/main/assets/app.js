@@ -10,7 +10,7 @@ function currentBandMask(){const t=document.getElementById('ltemask').textConten
 function syncBandChecks(){const mask=currentBandMask();document.querySelectorAll('.lte-band').forEach(x=>{const bit=BigInt('0x'+x.value);x.checked=(mask&bit)!==0n})}
 function applySelectedBands(){let mask=0n;document.querySelectorAll('.lte-band:checked').forEach(x=>mask|=BigInt('0x'+x.value));if(mask===0n){set('bandmsg','Select at least one band.');return}if(!confirm('Apply selected LTE bands? The modem may disconnect while searching again.'))return;set('bandmsg','Applying selected LTE bands…');M920.setBands(mask.toString(16))}
 function selectAllBands(){document.querySelectorAll('.lte-band').forEach(x=>x.checked=true)}
-function restoreBands(){if(!confirm('Restore the original EC200T-EU LTE band mask?'))return;set('bandmsg','Restoring original supported LTE bands…');M920.setBands('1a0000800d5')}
+function restoreBands(){if(!confirm('Restore the original EC200T-EU LTE band mask?'))return;set('bandmsg','Restoring original supported LTE bands…');M920.setBands('1a0080800c5')}
 function bandsResult(ok,msg){set('bandmsg',msg);set('bandlockstate',ok?'VERIFIED':'CHECK REQUIRED');refresh()}
 function setMode(mode){if(!loggedIn)return;const label=mode==='auto'?'Automatic network selection':mode==='2g'?'2G only':mode==='3g'?'3G only':'4G only';if(!confirm('Change network mode to '+label+'? The modem may disconnect briefly.'))return;set('modemsg','Applying '+label+'…');M920.setNetworkMode(mode)}
 function modeResult(ok,msg){set('modemsg',(ok?'Mode setting verified: ':'Mode setting needs checking: ')+msg);refresh()}
