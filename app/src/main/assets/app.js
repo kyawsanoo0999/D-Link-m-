@@ -6,6 +6,12 @@ function showTab(id,btn){document.querySelectorAll('.screen').forEach(x=>x.class
 function refresh(){if(!loggedIn)return;set('lastupdate','Reading modem data…');M920.refresh()}
 function setBand(choice){if(!loggedIn)return;const msg=choice==='b1'?'Lock LTE to B1 (2100 MHz) only?':'Restore the original LTE band selection?';if(!confirm(msg))return;set('bandmsg','Sending band setting…');M920.setBandLock(choice)}
 function bandResult(ok,msg){set('bandmsg',msg);set('bandlockstate',ok?'VERIFIED':'CHECK REQUIRED');refresh()}
+function currentBandMask(){const t=document.getElementById('ltemask').textContent.trim().replace(/^0x/i,'');try{return BigInt('0x'+t)}catch(e){return 0n}}
+function syncBandChecks(){const mask=currentBandMask();document.querySelectorAll('.lte-band').forEach(x=>{const bit=BigInt('0x'+x.value);x.checked=(mask&bit)!==0n})}
+function applySelectedBands(){let mask=0n;document.querySelectorAll('.lte-band:checked').forEach(x=>mask|=BigInt('0x'+x.value));if(mask===0n){set('bandmsg','Select at least one band.');return}if(!confirm('Apply selected LTE bands? The modem may disconnect while searching again.'))return;set('bandmsg','Applying selected LTE bands…');M920.setBands(mask.toString(16))}
+function selectAllBands(){document.querySelectorAll('.lte-band').forEach(x=>x.checked=true)}
+function restoreBands(){if(!confirm('Restore the original EC200T-EU LTE band mask?'))return;set('bandmsg','Restoring original supported LTE bands…');M920.setBands('1a0000800d5')}
+function bandsResult(ok,msg){set('bandmsg',msg);set('bandlockstate',ok?'VERIFIED':'CHECK REQUIRED');refresh()}
 function setMode(mode){if(!loggedIn)return;const label=mode==='auto'?'Automatic network selection':mode==='3g'?'3G only':'4G only';if(!confirm('Change network mode to '+label+'? The modem may disconnect briefly.'))return;set('modemsg','Applying '+label+'…');M920.setNetworkMode(mode)}
 function modeResult(ok,msg){set('modemsg',(ok?'Mode setting verified: ':'Mode setting needs checking: ')+msg);refresh()}
 function dataResult(ok,msg){
@@ -45,7 +51,7 @@ function dataResult(ok,msg){
  const mask=(msg.match(/\+QCFG:\s*"band",\s*([^,\r\n]+),\s*([^\r\n]+)/i)||[]);
  const scan=(msg.match(/\+QCFG:\s*"nwscanmode",\s*(\d+)/i)||[])[1];
  const domain=(msg.match(/\+QCFG:\s*"servicedomain",\s*(\d+)/i)||[])[1];
- set('ltemask',mask[2]||'—');set('scanmode',scan===undefined?'—':scan);set('servicedomain',domain===undefined?'—':domain);
+ set('ltemask',mask[2]||'—');set('scanmode',scan===undefined?'—':scan);set('servicedomain',domain===undefined?'—':domain);syncBandChecks();
  set('lastupdate','Updated · Pull down to refresh manually');
 }
 function set(id,v){const e=document.getElementById(id);if(e)e.textContent=v}
