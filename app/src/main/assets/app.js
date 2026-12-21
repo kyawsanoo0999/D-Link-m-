@@ -1,0 +1,4 @@
+function login(){let u=document.getElementById('user').value,p=document.getElementById('pass').value;if(!u||!p){loginResult(false,'Enter username and password');return}document.getElementById('loginmsg').textContent='Connecting…';M920.login(u,p)}
+function refresh(){document.getElementById('network').textContent='Reading modem…';M920.refresh()}
+function loginResult(ok,msg){document.getElementById('state').textContent=ok?'Connected':'Not connected';document.getElementById('loginmsg').textContent=msg}
+function dataResult(ok,msg){document.getElementById('network').textContent=msg;if(!ok)return;let n=msg.match(/\+QNWINFO:[^\n]*/);document.getElementById('nettype').textContent=n?n[0]:'—';let s=msg.match(/\+CSQ:\s*(\d+)/);document.getElementById('signal').textContent=s?s[1]+'/31':'—';let q=msg.match(/\+QENG:.*?WCDMA.*?,(-?\d+),(-?\d+)/);if(q){document.getElementById('rscp').textContent=q[1]+' dBm';document.getElementById('ecio').textContent=q[2]+' dB'}}
