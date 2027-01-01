@@ -21,17 +21,30 @@
  <div class="connection-banner"><span class="pulse"></span><span id="state">ROUTER CONNECTED</span><span class="connection-ip">192.168.0.1</span></div>
  <main>
   <section id="home" class="screen active">
-   <div class="welcome-row"><div><div class="eyebrow">OVERVIEW</div><h1>Network status</h1></div><button class="round-refresh" onclick="refresh()" aria-label="Refresh">⟳</button></div>
-   <div class="hero-card"><div class="hero-top"><span class="eyebrow">CURRENT TECHNOLOGY</span><span class="live-tag"><i></i> LIVE DATA</span></div><div class="network-name" id="nettype">—</div><div class="hero-bottom"><div class="signal-score"><strong id="signal">—</strong><span>CSQ / 31</span><div class="signal-percent"><b id="signalpct">—%</b><span id="signalquality">WAITING</span></div></div><div class="signal-visual" id="signalbars" aria-label="Cellular signal strength"><i></i><i></i><i></i><i></i><i></i></div></div><div class="hero-meta"><div><span>OPERATOR</span><b id="operator">—</b></div><div><span>ACTIVE LTE BAND</span><b id="band">—</b></div></div><div class="data-line"><span>CONFIGURED LTE BANDS</span><b id="configuredbands">—</b></div><div class="data-line"><span>CARRIER AGGREGATION</span><b id="caState">Checking…</b></div></div>
-   <div class="section-title"><span>CELL TOWER / RADIO STATUS</span><span>LIVE MODEM DATA</span></div>
-   <div class="metric-grid">
-    <div class="metric"><span>RSRP</span><strong id="rsrp">—</strong><small>dBm</small></div>
-    <div class="metric"><span>RSRQ</span><strong id="rsrq">—</strong><small>dB</small></div>
-    <div class="metric"><span>RSSI</span><strong id="rssi">—</strong><small>Signal</small></div>
-    <div class="metric"><span>SINR</span><strong id="sinr">—</strong><small>dB</small></div>
+   <div class="overview-heading"><div><div class="eyebrow">OVERVIEW</div><h1>Network status</h1><div class="updated" id="lastupdate">Waiting for modem data</div></div><button class="round-refresh" onclick="refresh()" aria-label="Refresh">⟳</button></div>
+   <div class="connection-card">
+    <div class="connection-gauge"><div class="gauge-ring"><div class="gauge-center"><strong id="signalpct">—%</strong><span>LTE SIGNAL</span></div></div></div>
+    <div class="connection-info"><div class="eyebrow">CURRENT CONNECTION</div><h2 id="nettype">—</h2><p><span id="operator">—</span> · <span id="band">—</span></p><div class="status-pills"><span id="reg">● Waiting</span><span id="wanstate">● Modem data</span></div><div class="configured"><small>BAND LOCK</small><b id="configuredbands">—</b></div><div class="configured"><small>ACTIVE BAND</small><b id="activeband">—</b></div><div class="configured"><small>CA STATUS</small><b id="caState">—</b></div></div>
    </div>
-   <div class="data-line"><span>TAC</span><b id="tac">—</b></div><div class="data-line"><span>PCI</span><b id="pci">—</b></div><div class="data-line"><span>EARFCN</span><b id="arfcn">—</b></div><div class="data-line"><span>TX POWER</span><b id="txpower">—</b></div><div class="data-line"><span>DL / UL BANDWIDTH</span><b><span id="dlbw">—</span> / <span id="ulbw">—</span></b></div><div class="data-line"><span>NETWORK MODE</span><b id="mode">—</b></div>
-   <div id="lastupdate" class="updated">Waiting for modem data · Tap refresh to update</div>
+   <div class="section-title"><span>● LTE SIGNAL</span><span>LIVE MODEM DATA</span></div>
+   <div class="signal-cards">
+    <div class="signal-card"><span>RSRP</span><strong id="rsrp">—</strong><small>dBm</small><div class="signal-track"><i id="rsrpbar"></i></div><em id="rsrpquality">Waiting</em></div>
+    <div class="signal-card"><span>RSRQ</span><strong id="rsrq">—</strong><small>dB</small><div class="signal-track"><i id="rsrqbar"></i></div><em id="rsrqquality">Waiting</em></div>
+    <div class="signal-card"><span>SINR</span><strong id="sinr">—</strong><small>dB</small><div class="signal-track"><i id="sinrbar"></i></div><em id="sinrquality">Waiting</em></div>
+   </div>
+   <div class="radio-panel"><div class="radio-heading"><h2>Radio Details</h2><span id="radioMode">LTE Connection</span></div>
+    <div class="radio-subtitle">● LTE CELL</div><div class="radio-grid">
+     <div><span>BAND</span><b id="radioBand">—</b></div><div><span>PCI</span><b id="pci">—</b></div>
+     <div><span>EARFCN</span><b id="arfcn">—</b></div><div><span>BANDWIDTH</span><b id="dlbw">—</b></div>
+     <div><span>CELL ID</span><b id="cell">—</b></div><div><span>TAC</span><b id="tac">—</b></div>
+     <div><span>RSSI</span><b id="rssi">—</b></div><div><span>TX POWER</span><b id="txpower">—</b></div>
+    </div>
+    <div class="radio-subtitle">● BAND CONFIGURATION</div>
+    <div class="radio-foot"><span>Configured bands</span><b id="configuredbands2">—</b></div>
+    <div class="radio-foot"><span>Network mode</span><b id="mode">—</b></div>
+    <div class="radio-foot"><span>Carrier aggregation</span><b id="caState2">—</b></div>
+   </div>
+   <div class="updated">Signal bars and quality are calculated from the modem's reported LTE measurements.</div>
   </section>
   <section id="network" class="screen">
    <div class="eyebrow">CELLULAR DETAILS</div><h1>Network</h1><div class="panel"><div class="panel-heading">NETWORK MODE</div><p>Select the preferred radio mode. Auto allows the modem to choose; 3G and 4G force the selected technology.</p><div class="mode-buttons"><button class="mode-btn" onclick="setMode('auto')">AUTO</button><button class="mode-btn" onclick="setMode('2g')">2G ONLY</button><button class="mode-btn" onclick="setMode('3g')">3G ONLY</button><button class="mode-btn" onclick="setMode('4g')">4G ONLY</button></div><div id="modemsg" class="message">Current mode: reading…</div></div><div class="panel"><div class="panel-heading">REGISTRATION</div><div class="data-line"><span>Status</span><b id="reg">—</b></div><div class="data-line"><span>Operator</span><b id="operator2">—</b></div><div class="data-line"><span>Technology</span><b id="tech">—</b></div><div class="data-line"><span>Active band / frequency</span><b id="band2">—</b></div><div class="data-line"><span>Configured bands</span><b id="configuredbands2">—</b></div><div class="data-line"><span>Carrier aggregation</span><b id="caState2">—</b></div></div><div class="panel"><div class="panel-heading">RAW MODEM RESPONSE</div><pre id="raw">Refresh to read modem information.</pre><button class="action-btn compact" onclick="refresh()">Read modem data <span>⟳</span></button></div>
