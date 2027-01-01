@@ -44,7 +44,7 @@ function dataResult(ok,msg){
  const csq=(csqLine.match(/\+CSQ:\s*(\d+)/i)||[])[1];
  const rssiCsq=csq!==undefined&&Number(csq)!==99?(-113+2*Number(csq))+' dBm':'—';
  set('nettype',tech||rat||'—');set('tech',tech);set('operator',operator);set('operator2',operator);
- set('band',activeBand);set('band2',activeBand);set('cell',cell);set('pci',pci);set('tac',tac);set('arfcn',earfcn);
+ set('band',activeBand);set('band2',activeBand);set('activeband',activeBand);set('radioBand',activeBand);set('radioMode',rat==='LTE'?'LTE Connection':rat+' Connection');set('cell',cell);set('pci',pci);set('tac',tac);set('arfcn',earfcn);
  set('rsrp',rsrp==='—'?'—':rsrp+' dBm');set('rsrq',rsrq==='—'?'—':rsrq+' dB');set('sinr',sinr==='—'?'—':sinr+' dB');set('rssi',rssi==='—'?rssiCsq:rssi+' dBm');set('txpower',tx==='—'?'—':tx+' dBm');set('dlbw',dlbw==='—'?'—':dlbw);set('ulbw',ulbw==='—'?'—':ulbw);
  const mask=(maskLine.match(/,\s*([^\r\n]+)/)||[])[1]||'—';
  const maskNum=(()=>{try{return BigInt(mask.trim().toLowerCase().startsWith('0x')?mask.trim():('0x'+BigInt(mask.trim()).toString(16)))}catch(e){return 0n}})();
@@ -62,6 +62,12 @@ function dataResult(ok,msg){
  if(rat==='LTE'&&rsrp!=='—'){const v=Number(rsrp);pct=Math.max(0,Math.min(100,Math.round((v+120)*100/50)));quality=v>=-85?'EXCELLENT':v>=-95?'GOOD':v>=-105?'FAIR':'WEAK'}
  else if(csq!==undefined&&Number(csq)!==99){pct=Math.round(Number(csq)*100/31);quality=pct>=70?'GOOD':pct>=35?'FAIR':'WEAK'}
  set('signal',csq!==undefined?csq+'/31':'—');set('signalpct',pct+'%');set('signalquality',quality);
+ const qualityOf=(v,good,excellent)=>v==='—'?'Waiting':(Number(v)>=excellent?'Excellent':Number(v)>=good?'Good':'Weak');
+ const rsrpQ=qualityOf(rsrp,-100,-85),rsrqQ=qualityOf(rsrq,-15,-10),sinrQ=qualityOf(sinr,5,20);
+ set('rsrpquality',rsrpQ);set('rsrqquality',rsrqQ);set('sinrquality',sinrQ);
+ const width=(v,min,max)=>v==='—'?0:Math.max(0,Math.min(100,(Number(v)-min)*100/(max-min)));
+ const bar=(id,w)=>{const e=document.getElementById(id);if(e)e.style.width=w+'%'};
+ bar('rsrpbar',width(rsrp,-120,-70));bar('rsrqbar',width(rsrq,-20,-3));bar('sinrbar',width(sinr,-5,30));
  const score=document.querySelector('.signal-score');if(score){score.classList.remove('weak','fair','good');score.classList.add(quality==='WEAK'?'weak':quality==='FAIR'?'fair':'good')}
  if(bars){bars.classList.toggle('bars-weak',quality==='WEAK');bars.classList.toggle('bars-fair',quality==='FAIR');bars.classList.toggle('bars-good',quality==='GOOD'||quality==='EXCELLENT');[...bars.children].forEach((b,i)=>b.classList.toggle('lit',i<Math.ceil(pct/20)))}
  set('rscp',rssi==='—'?'—':rssi+' dBm');set('ecio','—');set('psc',pci);set('signalquality',quality);
