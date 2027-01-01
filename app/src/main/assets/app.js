@@ -54,14 +54,14 @@ function dataResult(ok,msg){
  const maskNum=(()=>{try{return BigInt(mask.trim().toLowerCase().startsWith('0x')?mask.trim():('0x'+BigInt(mask.trim()).toString(16)))}catch(e){return 0n}})();
  const bandBits=[['B1',1n],['B3',4n],['B7',64n],['B8',128n],['B20',524288n],['B28',134217728n],['B38',BigInt('0x200000000')],['B40',BigInt('0x800000000')],['B41',BigInt('0x1000000000')]];
  const configured=bandBits.filter(x=>(maskNum&x[1])!==0n).map(x=>x[0]).join(' + ')||'—';
- set('ltemask',mask);set('configuredbands',configured);set('configuredbands2',configured);
+ set('ltemask',mask);set('configuredbands',configured);set('configuredbands2',configured);set('configuredbandsNetwork',configured);
  set('caState',ca?ca.replace(/.*\+QCAINFO:\s*/i,'').trim():'Not reported');set('caState2',ca?'Active / reported':'Not active / not reported');
  set('scanmode',(scanLine.match(/,\s*(\d+)/)||[])[1]||'—');
  const modeValue=(scanLine.match(/,\s*(\d+)/)||[])[1];
  const modeLabel=modeValue==='0'?'AUTO':modeValue==='3'?'4G ONLY':modeValue==='2'?'3G ONLY':modeValue==='1'?'2G ONLY':'UNKNOWN';
  set('mode',modeLabel);set('modemsg','Configured mode: '+modeLabel);
  const state=(qParts[1]||'').toUpperCase();
- set('reg',state==='NOCONN'?'LTE cell detected · Idle':state==='CONNECT'?'LTE data connected':q?'Cell status: '+state:'—');set('tech',rat||'—');set('operator2',operator);set('nettype',rat||'—');
+ const regLabel=state==='NOCONN'?'LTE cell detected · Idle':state==='CONNECT'?'LTE data connected':q?'Cell status: '+state:'—';set('reg',regLabel);set('regNetwork',regLabel);set('tech',rat||'—');set('operator2',operator);set('nettype',rat||'—');
  const bars=document.getElementById('signalbars');
  const ring=document.querySelector('.gauge-ring');
  let quality='WAITING',pct=0;
