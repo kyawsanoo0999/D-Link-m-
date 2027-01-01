@@ -1,7 +1,10 @@
 let loggedIn=false;
+let pollTimer=null;
+function resumeResult(ok,msg){loggedIn=!!ok;document.getElementById('loginmsg').textContent=msg;if(ok){document.getElementById('loginPage').hidden=true;document.getElementById('appPage').hidden=false;refresh();startLivePolling()}}
+function startLivePolling(){if(pollTimer)clearInterval(pollTimer);pollTimer=setInterval(()=>{if(loggedIn)M920.refresh()},2500)}
 function login(){const u=document.getElementById('user').value,p=document.getElementById('pass').value;if(!u||!p){loginResult(false,'Enter username and password');return}document.getElementById('loginmsg').textContent='Connecting to router…';M920.login(u,p)}
-function loginResult(ok,msg){loggedIn=!!ok;document.getElementById('loginmsg').textContent=msg;if(ok){document.getElementById('loginPage').hidden=true;document.getElementById('appPage').hidden=false;refresh()}}
-function logout(){loggedIn=false;document.getElementById('appPage').hidden=true;document.getElementById('loginPage').hidden=false;document.getElementById('pass').value=''}
+function loginResult(ok,msg){loggedIn=!!ok;document.getElementById('loginmsg').textContent=msg;if(ok){document.getElementById('loginPage').hidden=true;document.getElementById('appPage').hidden=false;refresh();startLivePolling()}}
+function logout(){if(pollTimer)clearInterval(pollTimer);pollTimer=null;M920.logout();loggedIn=false;document.getElementById('appPage').hidden=true;document.getElementById('loginPage').hidden=false;document.getElementById('pass').value=''}
 function showTab(id,btn){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));btn.classList.add('active')}
 function refresh(){if(!loggedIn)return;set('lastupdate','Reading modem data…');M920.refresh()}
 function setBand(choice){if(!loggedIn)return;const msg=choice==='b1'?'Lock LTE to B1 (2100 MHz) only?':'Restore the original LTE band selection?';if(!confirm(msg))return;set('bandmsg','Sending band setting…');M920.setBandLock(choice)}
@@ -29,7 +32,7 @@ function dataResult(ok,msg){
  const operatorMatch=n.match(/\+QNWINFO:\s*"[^"]+"\s*,\s*"([^"]+)"/i);
  const bandMatch=n.match(/\+QNWINFO:\s*"[^"]+"\s*,\s*"[^"]+"\s*,\s*"([^"]+)"/i);
  const tech=techMatch?techMatch[1]:'—';
- const operator=operatorMatch?operatorMatch[1]:'—';
+ const operator=operatorMatch?operatorMatch[1]:((qParts[4]==='414'&&qParts[5]==='09')?'MPT':(qParts[4]==='414'&&qParts[5]==='01'?'MPT':(qParts[4]==='414'&&qParts[5]==='05'?'Ooredoo':(qParts[4]==='414'&&qParts[5]==='06'?'Mytel':'—')));
  const qParts=q?q.substring(q.indexOf(':')+1).split(',').map(v=>v.trim().replace(/^"|"$/g,'')):[];
  const rat=(qParts[2]||'').toUpperCase();
  let activeBand=bandMatch?bandMatch[1]:'—',cell='—',pci='—',tac='—',earfcn='—',dlbw='—',ulbw='—',rsrp='—',rsrq='—',rssi='—',sinr='—',tx='—';
@@ -58,7 +61,7 @@ function dataResult(ok,msg){
  const modeLabel=modeValue==='0'?'AUTO':modeValue==='3'?'4G ONLY':modeValue==='2'?'3G ONLY':modeValue==='1'?'2G ONLY':'UNKNOWN';
  set('mode',modeLabel);set('modemsg','Configured mode: '+modeLabel);
  const state=(qParts[1]||'').toUpperCase();
- set('reg',state==='NOCONN'?'LTE cell detected · Idle':state==='CONNECT'?'LTE data connected':q?'Cell status: '+state:'—');
+ set('reg',state==='NOCONN'?'LTE cell detected · Idle':state==='CONNECT'?'LTE data connected':q?'Cell status: '+state:'—');set('tech',rat||'—');set('operator2',operator);set('nettype',rat||'—');
  const bars=document.getElementById('signalbars');
  const ring=document.querySelector('.gauge-ring');
  let quality='WAITING',pct=0;
