@@ -178,7 +178,7 @@ class MainActivity : Activity() {
    worker.execute {
     try {
      if(cookie.isBlank()) { ui("dataResult", false, "Please login first"); return@execute }
-     val commands = listOf("AT+QNWINFO", "AT+CSQ", "AT+QENG=\"servingcell\"", "AT+QCAINFO", "AT+QCFG=\"band\"", "AT+QCFG=\"nwscanmode\"", "AT+QCFG=\"servicedomain\"")
+     val commands = listOf("AT+QNWINFO", "AT+QENG=\\\"servingcell\\\"", "AT+QCFG=\\\"band\\\"", "AT+QCAINFO")
      val results = commands.map { cmd ->
       val body = "atcommand=${enc(cmd)}&textarea=&save=RUN&submit-url=%2Fat_command.htm"
       request("/boafrm/formAtCommandRun", "POST", body)
