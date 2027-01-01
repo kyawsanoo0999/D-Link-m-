@@ -31,13 +31,13 @@ function dataResult(ok,msg){
  const tech=techMatch?techMatch[1]:'—';
  const operator=operatorMatch?operatorMatch[1]:'—';
  const qParts=q?q.substring(q.indexOf(':')+1).split(',').map(v=>v.trim().replace(/^"|"$/g,'')):[];
- const rat=(qParts[1]||'').toUpperCase();
+ const rat=(qParts[2]||'').toUpperCase();
  let activeBand=bandMatch?bandMatch[1]:'—',cell='—',pci='—',tac='—',earfcn='—',dlbw='—',ulbw='—',rsrp='—',rsrq='—',rssi='—',sinr='—',tx='—';
  if(rat==='LTE' && qParts.length>=18){
    // LTE QENG: servingcell,state,LTE,FDD/TDD,MCC,MNC,CellID,PCI,EARFCN,Band,ULBW,DLBW,TAC,RSRP,RSRQ,RSSI,SINR,CQI,TxPower
    cell=qParts[6]||'—';pci=qParts[7]||'—';earfcn=qParts[8]||'—';
    activeBand='B'+(qParts[9]||'—');ulbw=qParts[10]||'—';dlbw=qParts[11]||'—';tac=qParts[12]||'—';
-   rsrp=qParts[13]||'—';rsrq=qParts[14]||'—';rssi=qParts[15]||'—';sinr=qParts[16]||'—';tx=qParts[18]||'—';
+   rsrp=qParts[13]||'—';rsrq=qParts[14]||'—';rssi=qParts[15]||'—';sinr=qParts[16]||'—';tx='—';
  } else if(rat==='WCDMA'){
    cell=qParts[6]||'—';earfcn=qParts[7]||'—';pci=qParts[8]||'—';rssi=qParts[9]||'—';
  }
@@ -46,7 +46,8 @@ function dataResult(ok,msg){
  set('nettype',tech||rat||'—');set('tech',tech);set('operator',operator);set('operator2',operator);
  set('band',activeBand);set('band2',activeBand);set('activeband',activeBand);set('radioBand',activeBand);set('radioMode',rat==='LTE'?'LTE Connection':rat+' Connection');set('cell',cell);set('pci',pci);set('tac',tac);set('arfcn',earfcn);
  set('rsrp',rsrp==='—'?'—':rsrp+' dBm');set('rsrq',rsrq==='—'?'—':rsrq+' dB');set('sinr',sinr==='—'?'—':sinr+' dB');set('rssi',rssi==='—'?rssiCsq:rssi+' dBm');set('txpower',tx==='—'?'—':tx+' dBm');set('dlbw',dlbw==='—'?'—':dlbw);set('ulbw',ulbw==='—'?'—':ulbw);
- const mask=(maskLine.match(/,\s*([^\r\n]+)/)||[])[1]||'—';
+ const maskMatch=maskLine.match(/\+QCFG:\s*"band"\s*,\s*([^,]+)\s*,\s*([^,\s]+)/i);
+ const mask=maskMatch?maskMatch[2]:'—';
  const maskNum=(()=>{try{return BigInt(mask.trim().toLowerCase().startsWith('0x')?mask.trim():('0x'+BigInt(mask.trim()).toString(16)))}catch(e){return 0n}})();
  const bandBits=[['B1',1n],['B3',4n],['B7',64n],['B8',128n],['B20',524288n],['B28',134217728n],['B38',BigInt('0x200000000')],['B40',BigInt('0x800000000')],['B41',BigInt('0x1000000000')]];
  const configured=bandBits.filter(x=>(maskNum&x[1])!==0n).map(x=>x[0]).join(' + ')||'—';
@@ -56,10 +57,12 @@ function dataResult(ok,msg){
  const modeValue=(scanLine.match(/,\s*(\d+)/)||[])[1];
  const modeLabel=modeValue==='0'?'AUTO':modeValue==='3'?'4G ONLY':modeValue==='2'?'3G ONLY':modeValue==='1'?'2G ONLY':'UNKNOWN';
  set('mode',modeLabel);set('modemsg','Configured mode: '+modeLabel);
- set('reg',q.includes('NOCONN')?'Searching / not connected':q?'Serving cell reported':'—');
+ const state=(qParts[1]||'').toUpperCase();
+ set('reg',state==='NOCONN'?'LTE cell detected · Idle':state==='CONNECT'?'LTE data connected':q?'Cell status: '+state:'—');
  const bars=document.getElementById('signalbars');
+ const ring=document.querySelector('.gauge-ring');
  let quality='WAITING',pct=0;
- if(rat==='LTE'&&rsrp!=='—'){const v=Number(rsrp);pct=Math.max(0,Math.min(100,Math.round((v+120)*100/50)));quality=v>=-85?'EXCELLENT':v>=-95?'GOOD':v>=-105?'FAIR':'WEAK'}
+ if(rat==='LTE'&&rsrp!=='—'){const v=Number(rsrp);pct=Math.max(0,Math.min(100,Math.round((v+125)*2)));quality=v>=-85?'EXCELLENT':v>=-95?'GOOD':v>=-105?'FAIR':'WEAK'}
  else if(csq!==undefined&&Number(csq)!==99){pct=Math.round(Number(csq)*100/31);quality=pct>=70?'GOOD':pct>=35?'FAIR':'WEAK'}
  set('signal',csq!==undefined?csq+'/31':'—');set('signalpct',pct+'%');set('signalquality',quality);
  const qualityOf=(v,good,excellent)=>v==='—'?'Waiting':(Number(v)>=excellent?'Excellent':Number(v)>=good?'Good':'Weak');
@@ -69,6 +72,7 @@ function dataResult(ok,msg){
  const bar=(id,w)=>{const e=document.getElementById(id);if(e)e.style.width=w+'%'};
  bar('rsrpbar',width(rsrp,-120,-70));bar('rsrqbar',width(rsrq,-20,-3));bar('sinrbar',width(sinr,-5,30));
  const score=document.querySelector('.signal-score');if(score){score.classList.remove('weak','fair','good');score.classList.add(quality==='WEAK'?'weak':quality==='FAIR'?'fair':'good')}
+ if(ring){const hue=quality==='WEAK'?'#ff626b':quality==='FAIR'?'#ffd166':'#52e0b4';ring.style.background='conic-gradient(from 220deg, '+hue+' 0%, #a75bff '+pct+'%, #ffffff20 '+pct+'% 100%)'}
  if(bars){bars.classList.toggle('bars-weak',quality==='WEAK');bars.classList.toggle('bars-fair',quality==='FAIR');bars.classList.toggle('bars-good',quality==='GOOD'||quality==='EXCELLENT');[...bars.children].forEach((b,i)=>b.classList.toggle('lit',i<Math.ceil(pct/20)))}
  set('rscp',rssi==='—'?'—':rssi+' dBm');set('ecio','—');set('psc',pci);set('signalquality',quality);
  set('lastupdate','Updated · modem live readout');
