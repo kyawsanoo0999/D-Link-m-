@@ -16,6 +16,7 @@ class MainActivity : Activity() {
  private lateinit var web: WebView
  private val worker = Executors.newSingleThreadExecutor()
  private var cookie = ""
+ private val prefs by lazy { getSharedPreferences("m920_session", MODE_PRIVATE) }
  private var wifi: Network? = null
  private val host = "http://192.168.0.1"
 
@@ -40,10 +41,20 @@ class MainActivity : Activity() {
   }
   web.addJavascriptInterface(Bridge(), "M920")
   setContentView(web)
+  cookie = prefs.getString("router_cookie", "") ?: ""
   web.loadUrl("file:///android_asset/index.html")
+  if(cookie.isNotBlank()) worker.execute {
+   try {
+    val check=request("/main.html","GET").first
+    val ok=check.isNotBlank() && !check.contains("formLoginSetup",true) && !check.contains("login.htm",true)
+    if(!ok){cookie="";prefs.edit().remove("router_cookie").apply()}
+    ui("resumeResult",ok,if(ok) "Router session restored" else "Router session expired. Please login again.")
+   } catch(e:Exception){ui("resumeResult",false,"Connect to M920 Wi-Fi to restore session")}
+  } else { web.post { web.evaluateJavascript("window.resumeResult(false, 'Please login to your router')",null) } }
  }
 
  inner class Bridge {
+  @JavascriptInterface fun logout() { cookie=""; prefs.edit().remove("router_cookie").apply() }
   @JavascriptInterface fun login(user: String, pass: String) {
    worker.execute {
     try {
@@ -52,7 +63,7 @@ class MainActivity : Activity() {
      if (wifi == null) { ui("loginResult", false, "Connect phone to M920 Wi-Fi first"); return@execute }
      val body = "username=${enc(user)}&password=${enc(pass)}"
      val response = request("/boafrm/formLoginSetup", "POST", body)
-     if (response.second.isNotBlank()) cookie = response.second
+     if (response.second.isNotBlank()) { cookie = response.second; prefs.edit().putString("router_cookie",cookie).apply() }
      val check = request("/main.html", "GET").first
      val ok = cookie.isNotBlank() && !check.contains("formLoginSetup", true)
      ui("loginResult", ok, if(ok) "Router session established" else "Login/session validation failed")
@@ -171,7 +182,7 @@ class MainActivity : Activity() {
      val results = commands.map { cmd ->
       val body = "atcommand=${enc(cmd)}&textarea=&save=RUN&submit-url=%2Fat_command.htm"
       request("/boafrm/formAtCommandRun", "POST", body)
-      Thread.sleep(1200)
+      Thread.sleep(250)
       val page = request("/at_command.htm", "GET").first
       extractAtOutput(page).ifBlank { "No AT output found for $cmd" }
      }
